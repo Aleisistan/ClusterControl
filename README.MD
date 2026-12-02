@@ -39,8 +39,12 @@ No necesitas instalar Node.js ni Python para iniciar la aplicación con Docker.
 2. Desde la raíz del repositorio, inicia los servicios:
 
    ```powershell
-   docker compose --env-file .env.development.local -f docker-compose.dev.yml up --build -d
+   docker compose --env-file .env.development.local -f docker-compose.dev.yml up --build -d --wait --wait-timeout 240
    ```
+
+   Compose espera a que Mosquitto y el backend estén disponibles antes de iniciar
+   los servicios que dependen de ellos. El modificador `-d` deja el entorno en
+   segundo plano; si lo inicias sin `-d`, `Ctrl+C` detiene los contenedores.
 
 3. Abre <http://localhost:4200> e inicia sesión. Otros accesos locales:
 
@@ -110,7 +114,7 @@ volúmenes de desarrollo y la base de datos.
    ```
 
    ```bash
-   docker compose --env-file .env -f docker-compose.yml up -d
+   docker compose --env-file .env -f docker-compose.yml up -d --wait --wait-timeout 120
    ```
 
    El backend aplica las migraciones al iniciar; antes de actualizar una

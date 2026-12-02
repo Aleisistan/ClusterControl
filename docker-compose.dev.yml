@@ -9,6 +9,12 @@ services:
     volumes:
       - ./mosquitto/config:/mosquitto/config:ro
       - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "127.0.0.1", "-p", "1883", "-t", "clustercontrol/healthcheck", "-m", "ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
 
   postgres:
     image: postgres:16
@@ -76,7 +82,13 @@ services:
       postgres:
         condition: service_healthy
       mosquitto:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/', r => { r.resume(); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 120s
     ports:
       - "${BACKEND_HOST_PORT:-3000}:3000"
     volumes:
@@ -91,7 +103,7 @@ services:
     restart: unless-stopped
     depends_on:
       mosquitto:
-        condition: service_started
+        condition: service_healthy
     command: ["node", "simulator.js"]
 
   frontend:
@@ -101,7 +113,7 @@ services:
     restart: unless-stopped
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "${FRONTEND_HOST_PORT:-4200}:4200"
     volumes:
@@ -112,6 +124,12 @@ services:
       CHOKIDAR_USEPOLLING: "true"
       API_URL: ${API_URL:-http://localhost:3000}
       SOCKET_URL: ${SOCKET_URL:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:4200/', r => { r.resume(); process.exit(r.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 120s
     command: sh -c "npm ci --no-audit --no-fund && npm start -- --host 0.0.0.0 --poll 2000"
 
   industrial-tests:
