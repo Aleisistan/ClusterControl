@@ -16,7 +16,10 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return the application health page', () => {
-      expect(appController.getHello()).toContain('API funcionando correctamente.');
+      const response = appController.getHello();
+
+      expect(response).toContain('API funcionando correctamente.');
+      expect(response).toContain('src="public/logo.png"');
     });
   });
 });

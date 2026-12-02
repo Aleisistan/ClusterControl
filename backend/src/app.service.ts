@@ -60,7 +60,7 @@ max-width: 240px; /* Mantiene la proporción de la imagen */
                 <div class="saludo">
                     <h1>Cluster Control</h1>
                     <p>API funcionando correctamente.</p>
-                    <img src="/public/logo.png" alt="Imagen de Bienvenida">
+                    <img src="public/logo.png" alt="Imagen de Bienvenida">
                 </div>
             </body>
         </html>

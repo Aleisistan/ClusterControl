@@ -6,7 +6,10 @@ import { AppComponent } from './app.component';
 import { AuthService } from './services/auth.service';
 
 describe('AppComponent', () => {
+  let routerUrl = '/';
+
   beforeEach(async () => {
+    routerUrl = '/';
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
@@ -21,7 +24,9 @@ describe('AppComponent', () => {
         {
           provide: Router,
           useValue: {
-            url: '/',
+            get url() {
+              return routerUrl;
+            },
             navigate: jasmine.createSpy('navigate'),
           },
         },
@@ -40,5 +45,12 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Cluster Control');
+  });
+
+  it('should keep the dashboard tab active when the URL has query parameters', () => {
+    routerUrl = '/dashboard?clusterId=2';
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+
+    expect(app.isActive('/dashboard')).toBeTrue();
   });
 });

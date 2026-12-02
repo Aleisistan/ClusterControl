@@ -107,7 +107,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   isActive(path: string): boolean {
-    return this.router.url === path || this.router.url.startsWith(`${path}/`);
+    const currentPath = this.router.url.split(/[?#]/, 1)[0];
+    return currentPath === path || currentPath.startsWith(`${path}/`);
   }
 
   onRouteActivate(): void {
