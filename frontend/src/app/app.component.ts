@@ -16,6 +16,7 @@ import { AuthService, AuthUser } from './services/auth.service';
 })
 export class AppComponent implements OnInit, OnDestroy {
   currentUser: AuthUser | null = null;
+  routeAnimationActive = false;
   sessionHidden = false;
   private authSubscription?: Subscription;
   private lastScrollY = 0;
@@ -107,6 +108,23 @@ export class AppComponent implements OnInit, OnDestroy {
 
   isActive(path: string): boolean {
     return this.router.url === path || this.router.url.startsWith(`${path}/`);
+  }
+
+  onRouteActivate(): void {
+    this.routeAnimationActive = false;
+    if (typeof requestAnimationFrame === 'undefined') {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      this.routeAnimationActive = true;
+    });
+  }
+
+  onRouteAnimationEnd(event: AnimationEvent): void {
+    if (event.target === event.currentTarget) {
+      this.routeAnimationActive = false;
+    }
   }
 
   onMouseMove(event: MouseEvent): void {

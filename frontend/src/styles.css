@@ -17,22 +17,8 @@ body{
     letter-spacing: -0.01em;
 }
 
-.page-main {
-    view-transition-name: route-content;
-}
-
-::view-transition-old(route-content) {
-    animation: route-content-out 120ms ease-in both;
-}
-
-::view-transition-new(route-content) {
+.page-main.route-content-entering {
     animation: route-content-in 180ms ease-out both;
-}
-
-@keyframes route-content-out {
-    to {
-        opacity: 0;
-    }
 }
 
 @keyframes route-content-in {
@@ -48,8 +34,7 @@ body{
 }
 
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(route-content),
-    ::view-transition-new(route-content) {
+    .page-main.route-content-entering {
         animation: none;
     }
 }

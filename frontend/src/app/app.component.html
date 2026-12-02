@@ -50,7 +50,8 @@
     </div>
   </header>
 
-  <main class="page-main">
-    <router-outlet></router-outlet>
+  <main class="page-main" [class.route-content-entering]="routeAnimationActive"
+    (animationend)="onRouteAnimationEnd($event)">
+    <router-outlet (activate)="onRouteActivate()"></router-outlet>
   </main>
 </div>
