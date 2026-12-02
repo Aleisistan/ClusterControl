@@ -13,13 +13,19 @@ No necesitas instalar Node.js ni Python para iniciar la aplicación con Docker.
 
 ## Desarrollo
 
-1. Si todavía no tienes el archivo local de desarrollo, créalo desde la
+1. Si todavía no tienes el archivo local de desarrollo, créalo desde su
    plantilla:
 
    ```powershell
    if (-not (Test-Path .env.development.local)) {
-     Copy-Item .env.example .env.development.local
+     Copy-Item .env.development.example .env.development.local
    }
+   ```
+
+   En Linux o macOS:
+
+   ```sh
+   [ -f .env.development.local ] || cp .env.development.example .env.development.local
    ```
 
    `.env.development.local` es local y no se sube a Git. El Compose de desarrollo
@@ -27,19 +33,8 @@ No necesitas instalar Node.js ni Python para iniciar la aplicación con Docker.
    No sobrescribas un archivo local que ya tenga tu configuración. No expongas
    este entorno ni uses esas credenciales en producción. El broker de desarrollo
    permite conexiones MQTT anónimas; mantenlo en una red local de confianza.
-   Como `.env.example` contiene valores de producción, en
-   `.env.development.local` cambia `API_URL` por una dirección accesible desde
-   el navegador. Con los puertos locales predeterminados, usa:
-
-   ```dotenv
-   API_URL=http://localhost:3000
-   SOCKET_URL=
-   ```
-
-   Si accedes desde otro equipo, reemplaza `localhost` por la IP o el DNS del
-   servidor. `SOCKET_URL` vacío hace que Socket.IO use ese mismo host. Este es
-   el único archivo de entorno de desarrollo; el backend también lo usa al
-   ejecutarse directamente.
+   La plantilla ya configura `API_URL` y los puertos locales. Si accedes desde
+   otro equipo, cambia `localhost` por la IP o DNS del servidor.
 
 2. Desde la raíz del repositorio, inicia los servicios:
 
@@ -52,7 +47,12 @@ No necesitas instalar Node.js ni Python para iniciar la aplicación con Docker.
    - API: <http://localhost:3000>
    - pgAdmin: <http://localhost:5050> (por defecto, `admin@example.com` /
      `development-only-change-me`)
-   - MQTT: `localhost:1883`
+   - MQTT: `localhost:1884`
+
+   Desarrollo publica MQTT en `1884` para poder convivir con producción en
+   `1883`. Si ese puerto ya está ocupado, cambia `MQTT_HOST_PORT` en
+   `.env.development.local`. Los puertos de API, web, PostgreSQL y pgAdmin
+   también se pueden cambiar allí si hiciera falta.
 
 El código fuente del backend y frontend está montado desde el host. Al guardar
 cambios, Nest reinicia la API y Angular actualiza la web automáticamente; no
@@ -103,13 +103,24 @@ volúmenes de desarrollo y la base de datos.
    `DB_PASSWORD` coincidan.
 3. Inicia o actualiza los servicios:
 
+   Si las imágenes son privadas, inicia sesión antes de continuar:
+
+   ```bash
+   docker login ghcr.io
+   ```
+
    ```bash
    docker compose --env-file .env -f docker-compose.yml up -d
    ```
 
-   Si las imágenes son privadas, inicia sesión con `docker login ghcr.io`.
    El backend aplica las migraciones al iniciar; antes de actualizar una
    instalación existente, realiza una copia de seguridad de PostgreSQL.
+
+El broker MQTT incluido no requiere usuario, contraseña ni archivos auxiliares:
+el backend y las placas se conectan directamente. Por eso, limita el puerto
+`1883` en el firewall a la LAN/VPN de los dispositivos y no lo expongas a
+Internet. Para conexiones desde redes no confiables se necesita una VPN o
+configurar un broker con autenticación y TLS.
 
 El workflow de CI ejecuta pruebas en pull requests y publica las imágenes en
 pushes a `main` o a etiquetas `v*` ([workflow](./.github/workflows/ci-cd.yml)).
@@ -127,17 +138,6 @@ runner de pruebas industriales. La sección de estado de pruebas industriales y
 sus consultas periódicas solo están habilitadas en desarrollo. El administrador
 inicial se define mediante `INITIAL_ADMIN_USERNAME` y
 `INITIAL_ADMIN_PASSWORD`.
-
-El Compose de producción usa un listener MQTT autenticado. Antes de iniciar los
-servicios, copia `mosquitto/config/aclfile.example` como `aclfile` en el
-servidor, crea el archivo de contraseñas del broker y configura las credenciales
-del backend en `.env`. El `aclfile` operativo y `password_file` son locales y
-están excluidos de Git. Antes de iniciar el broker, asígnalos al usuario
-`mosquitto` y restringe sus permisos según la
-[guía de conexión](./docs/conectar-dispositivo-mqtt.md). Si cambias `MQTT_USER`
-o el usuario del dispositivo, actualiza también los nombres en el `aclfile`
-operativo y al generar `password_file`; la guía de conexión explica cómo
-preparar el servidor, el firewall y las placas.
 
 ## Clusters, dispositivos y cámaras
 

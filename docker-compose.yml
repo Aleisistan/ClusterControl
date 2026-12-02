@@ -6,7 +6,6 @@ services:
     restart: unless-stopped
     environment:
       TZ: America/Argentina/Buenos_Aires
-    command: ["mosquitto", "-c", "/mosquitto/config/mosquitto.production.conf"]
     ports:
       - "${MQTT_HOST_PORT:-1883}:1883"
     volumes:
@@ -38,6 +37,8 @@ services:
       TZ: America/Argentina/Buenos_Aires
       INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME:?Set INITIAL_ADMIN_USERNAME in .env}
       INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?Set INITIAL_ADMIN_PASSWORD in .env}
+      MQTT_USER: ""
+      MQTT_PASSWORD: ""
       SEED_DEFAULT_CLUSTERS: "false"
       SEED_DEFAULT_USER: "true"
       INDUSTRIAL_TEST_STATUS_PATH: /tmp/industrial-tests/runner-status.json

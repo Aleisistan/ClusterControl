@@ -55,9 +55,8 @@ por separado. `IRsend.h` lo proporciona `IRremoteESP8266`.
 4. En `config.h`, completa como mínimo:
    - `WIFI_SSID` y `WIFI_PASSWORD`: credenciales de la red Wi-Fi de 2.4 GHz.
    - `MQTT_HOST` y `MQTT_PORT`: dirección alcanzable del broker desde la placa
-     (normalmente puerto `1883`).
-   - `MQTT_USERNAME` y `MQTT_PASSWORD`: credenciales MQTT, si el broker las
-     exige.
+     (puerto `1884` en desarrollo o `1883` en producción por defecto).
+   - `MQTT_USERNAME` y `MQTT_PASSWORD`: déjalos vacíos para el broker incluido.
    - `DEVICE_ID`: ID numérico asignado al cluster en ClusterControl.
    - `CAMERA_IP`: opcional; déjalo como `""` si no corresponde anunciar una
      cámara IP.

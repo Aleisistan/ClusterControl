@@ -33,7 +33,7 @@
         con este device ID y envíala al broker MQTT del servidor:
       </p>
       <pre><code>#define MQTT_HOST "IP_O_DNS_DEL_SERVIDOR"
-        #define MQTT_PORT 1883
+        #define MQTT_PORT 1883 // 1884 en desarrollo por defecto
       #define DEVICE_ID "{{ createdCluster.deviceId }}"</code></pre>
       <ol>
         <li>El servidor debe tener el backend y Mosquitto en ejecución.</li>
@@ -43,8 +43,9 @@
           firmware.
         </li>
         <li>
-          Carga el firmware ClusterControl ESP32 y configura Wi-Fi, credenciales
-          MQTT, sensores y actuadores según el pinout de la placa.
+          Carga el firmware ClusterControl ESP32 y configura Wi-Fi, sensores y
+          actuadores según el pinout de la placa. El broker incluido no requiere
+          credenciales MQTT.
         </li>
         <li>
           La placa debe publicar cada 15 segundos en
@@ -53,9 +54,10 @@
         </li>
       </ol>
       <p class="mb-0">
-        En el broker incluido, usa el puerto publicado por Docker (1883 por
-        defecto). Para instrucciones completas de servidor, firewall, Mosquitto y
-        firmware, consulta <code>docs/conectar-dispositivo-mqtt.md</code>.
+        Usa el puerto publicado por Docker: 1883 en producción o 1884 en
+        desarrollo por defecto. Para instrucciones completas de servidor,
+        firewall, Mosquitto y firmware, consulta
+        <code>docs/conectar-dispositivo-mqtt.md</code>.
       </p>
     </section>
   }
