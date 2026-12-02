@@ -378,7 +378,7 @@
         (pointermove)="onHistoryDaysPointerMove($event, $any($event.currentTarget))"
         (pointerup)="onHistoryDaysPointerUp($event, $any($event.currentTarget))"
         (pointercancel)="onHistoryDaysPointerCancel($event, $any($event.currentTarget))">
-        @for (bucket of historyBuckets; track bucket) {
+        @for (bucket of historyBuckets; track bucket.start.getTime()) {
           <button type="button" class="history-day"
             [class.history-day-empty]="!bucket.hasRecords"
             [class.history-day-selected]="selectedHistoryBucket?.start?.getTime() === bucket.start.getTime()"
